@@ -1,0 +1,36 @@
+\documentclass[10pt,letterpaper]{article}
+\usepackage[margin=0.78in]{geometry}
+\usepackage{graphicx,booktabs,amsmath,siunitx,caption,subcaption,hyperref}
+\graphicspath{{final_results/figures/}}
+\title{Influence of Localized Stiffness Reduction on Modal Characteristics and Seismic Response of Structural Systems}
+\author{CIVL 507: Dynamics of Structures}
+\date{December 2026}
+\begin{document}\maketitle
+\begin{abstract}
+A three-degree-of-freedom elastic shear-building model is used to quantify the effect of localized story stiffness reductions on natural periods, mode shapes, and earthquake-induced displacements and interstory drifts. Four structural configurations are evaluated using five unscaled PEER ground-motion components. Modal response spectrum analysis uses 5\% damping and square-root-of-sum-of-squares (SRSS) modal combination. Linear time-history responses are calculated independently by modal superposition. OpenSeesPy cross-validation is provided as a separate executable and must be completed before numerical claims are attributed to OpenSeesPy.
+\end{abstract}
+\section{Objective and idealized model}
+The objective is to determine whether identical fractional stiffness reductions at different stories produce distinguishable changes in elastic modal characteristics and seismic demands. The structure has three identical lumped floor masses of \SI{100000}{kg}, story heights of \SI{3}{m}, and a reference fundamental period of \SI{0.60}{s}. All initial story stiffnesses are \SI{55.368}{MN/m}, calibrated from the reference fundamental period. These are assumed parameters, not properties of a particular building.
+\begin{equation}
+\mathbf M\ddot{\mathbf u}+\mathbf C\dot{\mathbf u}+\mathbf K\mathbf u=-\mathbf M\mathbf 1 a_g(t),\quad
+\mathbf K=\begin{bmatrix}k_1+k_2&-k_2&0\\-k_2&k_2+k_3&-k_3\\0&-k_3&k_3\end{bmatrix}.
+\end{equation}
+The four cases are intact (C0), 20\% reduction in the first story (C1), second story (C2), and third story (C3). Mass and input ground motion are unchanged across cases. Viscous damping is 5\% in each mode for the independent modal solver.
+\begin{figure}[ht]\centering\includegraphics[width=.95\linewidth]{01_structure_and_periods.png}\caption{Structural configurations and their natural periods.}\end{figure}
+\section{Modal analysis and response spectra}
+Eigenpairs satisfy $\mathbf K\boldsymbol\phi_n=\omega_n^2\mathbf M\boldsymbol\phi_n$. Effective modal mass is $M_n^*=(\boldsymbol\phi_n^T\mathbf M\mathbf 1)^2/(\boldsymbol\phi_n^T\mathbf M\boldsymbol\phi_n)$. The baseline modal periods are \SI{0.600}{s}, \SI{0.214}{s}, and \SI{0.148}{s}. Mode-shape comparison provides the location-dependent modal sensitivity.
+\begin{figure}[ht]\centering\includegraphics[width=.95\linewidth]{02_mode_shapes.png}\caption{Mass-normalized eigenvectors rescaled to unit top-floor component. Signs are arbitrary.}\end{figure}
+The PEER motions used are Loma Prieta RSN 767, Kobe RSN 1111, Chi-Chi RSN 1244, Kocaeli RSN 1158, and Christchurch RSN 8158. Horizontal acceleration files are used unscaled. Five-percent damped pseudo-acceleration spectra are computed from SDOF relative displacement histories. Modal peak floor displacements are $\mathbf u_n^{\max}=\boldsymbol\phi_n\Gamma_n S_d(T_n)$, and story drifts are computed by taking the interstory difference \emph{within each mode} before SRSS combination.
+\begin{figure}[ht]\centering\includegraphics[width=.95\linewidth]{03_ground_motion_spectra.png}\caption{Unscaled 5\% damped pseudo-acceleration response spectra.}\end{figure}
+\section{Linear time-history and sensitivity results}
+The independent solver integrates each modal oscillator with a zero-order-hold discretization of the acceleration input, then reconstructs the physical floor displacements. Peak story drift is the maximum absolute story displacement difference divided by \SI{3}{m}. The comparison below demonstrates that stiffness reduction location need not have a uniform effect on peak drift across earthquake records.
+\begin{figure}[ht]\centering\includegraphics[width=.90\linewidth]{05_drift_amplification_heatmap.png}\caption{Maximum interstory drift amplification relative to the intact structure under the same input. Values below one indicate a lower maximum drift for that particular case and motion.}\end{figure}
+\begin{figure}[ht]\centering\includegraphics[width=.90\linewidth]{06_RSA_vs_THA.png}\caption{Elastic response-spectrum estimates versus direct linear time-history maxima. RSA combines modal peaks rather than their simultaneous values.}\end{figure}
+\begin{figure}[ht]\centering\includegraphics[width=.90\linewidth]{07_severity_sensitivity.png}\caption{Sensitivity to 0--40\% localized stiffness reduction for Loma Prieta RSN 767.}\end{figure}
+\section{Verification and limitations}
+The generalized eigenvectors satisfy mass orthogonality and the matrix eigen-equation numerically; effective modal mass fractions sum to unity. Halving the input time step with linearly interpolated accelerations changes the intact Loma Prieta roof peak from 53.332 to \SI{53.335}{mm}, a change of approximately 0.006\%. This checks sensitivity to time discretization, but does not independently establish ground-motion sampling accuracy. An executable OpenSeesPy cross-validation is supplied; its output is not reported here because it has not been run in this environment. The analysis is limited to an idealized elastic shear model, five selected unscaled horizontal records, and assumed stiffness-loss scenarios. The results are not a damage-detection validation or a prediction for a particular real structure.
+\section{Conclusions}
+For the reference structure, the first three modal periods are 0.600, 0.214, and \SI{0.148}{s}. The computed parametric study demonstrates that the location of a 20\% story stiffness reduction influences both modal properties and the distribution of elastic seismic drift. For the selected records, lower-story reduction produces drift amplification ratios ranging from approximately 1.01 to 1.51, whereas other locations may yield amplification below unity. The findings support a location-sensitive comparison of modal indicators and elastic drift demand, subject to model assumptions and pending OpenSeesPy cross-validation.
+\section*{Data and computational methods}
+PEER NGA-West2 unscaled acceleration records, downloaded by the student. Reproducible scripts, data filenames, and numeric CSV results accompany this report. The independent solver uses NumPy and SciPy, with an optional OpenSeesPy comparison executable.
+\end{document}
